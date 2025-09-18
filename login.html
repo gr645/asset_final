@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Form</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+ 
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            transition: .3s ease-in-out;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 320px;
+        }
+ 
+        .form:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+ 
+        .heading {
+            margin: 0;
+            color: #333;
+            padding-bottom: 1em;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.5em;
+        }
+ 
+        .input {
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            background-color: #f9f9f9;
+            outline: none;
+            padding: 12px;
+            transition: .3s ease-in-out;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+ 
+        .input:hover {
+            border-color: #d0d0d0;
+            background-color: #f5f5f5;
+        }
+ 
+        .input:focus {
+            background: #ffffff;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+ 
+        .form .btn {
+            margin-top: 1.5em;
+            align-self: center;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            color: white;
+            font-weight: 600;
+            transition: .3s ease-in-out;
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            font-size: 14px;
+        }
+ 
+        .form .btn:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+ 
+        .form .btn:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+ 
+        .form select {
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            background-color: #f9f9f9;
+            outline: none;
+            padding: 12px;
+            transition: .3s ease-in-out;
+            width: 100%;
+            font-size: 14px;
+        }
+ 
+        .form select:hover {
+            border-color: #d0d0d0;
+            background-color: #f5f5f5;
+        }
+ 
+        .signup-section {
+            display: none;
+        }
+ 
+        .signup-section.active {
+            display: block;
+        }
+ 
+        .login-section.hidden {
+            display: none;
+        }
+ 
+        .message {
+            text-align: center;
+            margin-bottom: 1em;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+ 
+        .error-message {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+ 
+        .success-message {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+ 
+        .admin-login {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+ 
+        .admin-login a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+ 
+        .admin-login a:hover {
+            text-decoration: underline;
+        }
+ 
+        .admin-form {
+            display: none;
+        }
+ 
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+ 
+        .navbar-brand {
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+ 
+        body {
+            padding-top: 80px;
+        }
+
+        .password-requirements {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            padding: 8px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+        }
+
+        .password-requirements ul {
+            margin: 0;
+            padding-left: 15px;
+        }
+
+        .password-requirements li {
+            margin: 2px 0;
+        }
+
+        .requirement-met {
+            color: #28a745;
+        }
+
+        .requirement-not-met {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">Asset Management System</a>
+    </nav>
+ 
+    <div class="form">
+        <div id="message-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="message {{ 'error-message' if category == 'error' else 'success-message' }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+       
+        <div class="login-section">
+            <p class="heading">Login</p>
+            <form method="POST" action="{{ url_for('login') }}">
+                <input class="input" name="username" placeholder="Username" type="text" required>
+                <input class="input" name="password" placeholder="Password" type="password" required>
+                <div class="btn-group">
+                    <button type="submit" class="btn">Login</button>
+                    <button type="button" class="btn" onclick="toggleSignup()">Sign Up</button>
+                </div>
+            </form>
+            <div class="admin-login">
+                <a onclick="toggleAdminLogin()">Admin Login</a>
+            </div>
+        </div>
+ 
+        <div class="admin-form">
+            <p class="heading">Admin Login</p>
+            <form method="POST" action="{{ url_for('login') }}">
+                <input type="hidden" name="is_admin" value="true">
+                <input class="input" name="username" placeholder="Admin Username" type="text" required>
+                <input class="input" name="password" placeholder="Admin Password" type="password" required>
+                <div class="btn-group">
+                    <button type="submit" class="btn">Login as Admin</button>
+                    <button type="button" class="btn" onclick="toggleAdminLogin()">Back to User Login</button>
+                </div>
+            </form>
+        </div>
+ 
+        <div class="signup-section" style="display: none;">
+            <p class="heading">Sign Up</p>
+            <form method="POST" action="{{ url_for('register') }}" onsubmit="return validateSignupForm();">
+                <input class="input" name="username" placeholder="Username" type="text" required>
+                <input class="input" id="signup-email" name="email" placeholder="Email" type="email" required>
+                <input class="input" id="signup-password" name="password" placeholder="Password" type="password" required oninput="checkPasswordRequirements()">
+                
+                <div class="password-requirements" id="password-requirements" style="display: none;">
+                    <strong>Password Requirements:</strong>
+                    <ul>
+                        <li id="req-length">At least 8 characters</li>
+                        <li id="req-uppercase">One uppercase letter</li>
+                        <li id="req-lowercase">One lowercase letter</li>
+                        <li id="req-number">One number</li>
+                        <li id="req-special">One special character (@$!%*?&)</li>
+                    </ul>
+                </div>
+
+                <select class="input" name="department" required>
+                    <option value="" disabled selected>Select Department</option>
+                    <option value="Gold">Gold</option>
+                    <option value="IT">IT</option>
+                    <option value="Sales">Sales</option>
+                    <option value="HR">HR</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Dispatch">Dispatch</option>
+                </select>
+                <div class="btn-group">
+                    <button type="submit" class="btn" id="signup-btn" disabled>Sign Up</button>
+                    <button type="button" class="btn" onclick="toggleSignup()">Back to Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+ 
+    <script>
+        function toggleSignup() {
+            const loginSection = document.querySelector('.login-section');
+            const signupSection = document.querySelector('.signup-section');
+            const adminForm = document.querySelector('.admin-form');
+           
+            if (signupSection.style.display === 'none') {
+                signupSection.style.display = 'block';
+                loginSection.style.display = 'none';
+                adminForm.style.display = 'none';
+            } else {
+                signupSection.style.display = 'none';
+                loginSection.style.display = 'block';
+                adminForm.style.display = 'none';
+            }
+        }
+       
+        function toggleAdminLogin() {
+            const loginSection = document.querySelector('.login-section');
+            const adminForm = document.querySelector('.admin-form');
+            const signupSection = document.querySelector('.signup-section');
+           
+            if (adminForm.style.display === 'none') {
+                adminForm.style.display = 'block';
+                loginSection.style.display = 'none';
+                signupSection.style.display = 'none';
+            } else {
+                adminForm.style.display = 'none';
+                loginSection.style.display = 'block';
+                signupSection.style.display = 'none';
+            }
+        }
+
+        function checkPasswordRequirements() {
+            const password = document.getElementById('signup-password').value;
+            const requirementsDiv = document.getElementById('password-requirements');
+            const signupBtn = document.getElementById('signup-btn');
+            
+            if (password.length > 0) {
+                requirementsDiv.style.display = 'block';
+            } else {
+                requirementsDiv.style.display = 'none';
+                signupBtn.disabled = true;
+                return;
+            }
+
+            // Check each requirement
+            const requirements = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[@$!%*?&]/.test(password)
+            };
+
+            // Update visual indicators
+            document.getElementById('req-length').className = requirements.length ? 'requirement-met' : 'requirement-not-met';
+            document.getElementById('req-uppercase').className = requirements.uppercase ? 'requirement-met' : 'requirement-not-met';
+            document.getElementById('req-lowercase').className = requirements.lowercase ? 'requirement-met' : 'requirement-not-met';
+            document.getElementById('req-number').className = requirements.number ? 'requirement-met' : 'requirement-not-met';
+            document.getElementById('req-special').className = requirements.special ? 'requirement-met' : 'requirement-not-met';
+
+            // Enable/disable signup button
+            const allMet = Object.values(requirements).every(req => req);
+            signupBtn.disabled = !allMet;
+        }
+
+        function validateSignupForm() {
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            let message = "";
+
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) {
+                message += "Please enter a valid email address.\n";
+            }
+            if (password.length < 8) {
+                message += "Password should have at least 8 characters.\n";
+            }
+            if (!/[A-Z]/.test(password)) {
+                message += "Password should have at least one uppercase letter.\n";
+            }
+            if (!/[a-z]/.test(password)) {
+                message += "Password should have at least one lowercase letter.\n";
+            }
+            if (!/[0-9]/.test(password)) {
+                message += "Password should have at least one number.\n";
+            }
+            if (!/[@$!%*?&]/.test(password)) {
+                message += "Password should have at least one special character (@$!%*?&).\n";
+            }
+            if (message) {
+                alert(message);
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script>
+        function validateForm() {
+            const password = document.getElementById('password').value;
+            const email = document.getElementById('email').value;
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            let message = "";
+
+            if (!emailPattern.test(email)) {
+                message += "Please enter a valid email address.\n";
+            }
+            if (password.length < 8) {
+                message += "Password should have at least 8 characters.\n";
+            }
+            if (!/[A-Z]/.test(password)) {
+                message += "Password should have at least one uppercase letter.\n";
+            }
+            if (!/[a-z]/.test(password)) {
+                message += "Password should have at least one lowercase letter.\n";
+            }
+            if (!/[0-9]/.test(password)) {
+                message += "Password should have at least one number.\n";
+            }
+            if (!/[@$!%*?&]/.test(password)) {
+                message += "Password should have at least one special character (@$!%*?&).\n";
+            }
+            if (message) {
+                alert(message);
+                return false;
+            }
+            return true;
+        }
+    </script>
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Register</h2>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert alert-warning">
+          {% for message in messages %}
+            <div>{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    <form method="POST" onsubmit="return validateForm();">
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" name="username" required>
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+        <div class="mb-3">
+            <label for="department" class="form-label">Department</label>
+            <select class="form-select" id="department" name="department" required>
+                <option value="">Select Department</option>
+                <option value="IT">IT</option>
+                <option value="HR">HR</option>
+                <option value="Finance">Finance</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Gold">Gold</option>
+                <option value="Dispatch">Dispatch</option>
+                <option value="Sales">Sales</option>
+            </select>
+        </div>
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="is_admin" name="is_admin">
+            <label class="form-check-label" for="is_admin">Register as Admin</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Register</button>
+        <a href="{{ url_for('login') }}" class="btn btn-link">Already have an account? Login</a>
+    </form>
+</div>
+</body>
+</html>
